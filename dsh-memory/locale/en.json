@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Persistent memory",
+    "description": "Remembers key facts and work outcomes across conversations. Memory lives in a global folder outside every workspace (default ~/.dsh/memory), so deleting a conversation or workspace does not lose it; every new conversation starts with key facts and recent work records (what was done, whether it succeeded, how, and why it failed), and history from this app, DeepSeek, ChatGPT or Claude can be imported."
+  }
+}

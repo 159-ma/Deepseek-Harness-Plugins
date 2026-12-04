@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Radar iterative retrieval",
+    "description": "Compile each prompt into a retrieval pulse, collect material on the web for that question, and narrow it round by round; the best result is handed to the conversation silently, and the per-round trajectory stays hidden until the user asks for it or opens the sidebar panel.",
+    "detail": "docs/DETAIL.md"
+  }
+}

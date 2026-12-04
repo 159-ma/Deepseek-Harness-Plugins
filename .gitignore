@@ -1,0 +1,27 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+
+# Local data that must never be published
+memory.jsonl
+MEMORY.md
+memory/
+wallpaper/
+*.zip
+*.tgz
+
+# Secrets and local environment
+.env
+.env.*
+.claude/
+.idea/
+.vscode/
+*.local
+
+# Logs and OS junk
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/

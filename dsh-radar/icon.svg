@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Radar iterative retrieval">
+  <rect width="64" height="64" rx="14" fill="#0c2b3d"/>
+  <path d="M32 32 L32 11 A21 21 0 0 1 50 22 Z" fill="#57e0bd" opacity="0.16"/>
+  <g fill="none" stroke="#57e0bd">
+    <circle cx="32" cy="32" r="21" stroke-width="1.6" opacity="0.4"/>
+    <circle cx="32" cy="32" r="13" stroke-width="1.8" opacity="0.65"/>
+    <circle cx="32" cy="32" r="5" stroke-width="2" opacity="0.95"/>
+    <path d="M32 32 L47 17" stroke-width="2.2" stroke-linecap="round" opacity="0.95"/>
+  </g>
+  <circle cx="43" cy="25" r="2.8" fill="#ffd166"/>
+  <circle cx="24" cy="40" r="1.9" fill="#57e0bd"/>
+  <circle cx="38" cy="43" r="1.4" fill="#57e0bd" opacity="0.8"/>
+  <circle cx="21" cy="24" r="1.2" fill="#9fe9d8" opacity="0.7"/>
+</svg>
