@@ -2,6 +2,40 @@
 
 > 适用于 **dsh-radar 1.1.0 → 1.1.1**。一句话：1.1.0 注入系统提示词时漏了 `order` 字段，DSH 写入会话时序列化失败；升级到 1.1.1 即可；已经中招的话先在插件页**关闭雷达**就恢复。
 
+## 出问题就两步：先关插件，再让 DSH 自己修
+
+不用手动改 JSON，也不需要重装整个 DSH——**让 DSH 自己修**。
+
+1. **先关插件**：DSH → 设置 → 插件（Plugins）→ 关闭“雷达式迭代检索 / Radar iterative retrieval”（行 id `radar`）。客户端立刻恢复对话；如果界面进不去，见下文[第 1 步的手动移除方法](#第-1-步停用雷达立刻恢复)。
+2. **让 DSH 自己修**：新开一个 DSH 会话，把下面整段提示词原样发给它。它会自己读源码、确认根因、修复 `AssembledSection`、做隔离回归，确认通过后才重新挂载。
+
+```text
+你正在修复 DeepSeek Harness（DSH，当前为 0.3.0-rc.4）profile 中的一个插件故障。用户已按提示禁用 dsh-radar；在完成隔离验证之前，不要重新挂载它。
+
+【故障背景，仅作线索，须自行核实】
+- 插件：@local/dsh-radar 1.1.0；源码仓库 https://github.com/159-ma/Deepseek-Harness-Plugins，本地通常位于 %DSH_HOME%\plugin-sources\Deepseek-Harness-Plugins\dsh-radar。
+- 启用后当前消息可正常返回，但下一条人类消息在 system-prompt/assemble 之后失败，约 10 秒（雷达 budgetMs）后抛错：
+  session event "system/message" carries non-JSON-serializable data
+- 怀疑根因：插件在 system-prompt/assemble waterfall 中向 sections 追加了 {name, text}，缺少 AssembledSection 要求的有限数值 order；DSH 的 assembleSystemAdmission → appendSection → Session.append('system/message') → snapshotJsonValue 无损 JSON 序列化校验因此失败。
+
+【任务】
+1. 读取当前 DSH 版本、profile 的 package.json / cordis.patch.yml、插件 index.js / radar-core.js 与 DSH 的 system-prompt、session-store 源码，独立确认根因，不要只相信上述怀疑。
+2. 修复：使注入的 section 成为完整、可无损 JSON 序列化的 AssembledSection（建议 order=20000、interpolate=false、complete=false；按 name 去重；不得含 undefined 字段）。同时检查 textOf() 是否把 DSH 附加的 <system-reminder>…</system-reminder> 文本带入检索 query；若是，剥离后只使用人类正文。核对 cordis.patch.yml 的 budgetMs≤5000、web 超时与抓取预算是否合理。
+3. 在独立 DSH_HOME（临时目录，不污染日常 profile）与 headless profile 下做回归：本地启动 Anthropic Messages 兼容的 SSE 假模型服务，设置 DEEPSEEK_API_KEY 占位值与 DEEPSEEK_BASE_URL。需覆盖：修复前能复现该报错；修复后首轮雷达注入、同会话多轮、system/message 的替换更新（The following replaces the earlier instructions from context:dsh-radar.）、"雷达轨迹" 触发、记忆命中均 exit 0 且 stderr 无异常。
+4. 验证通过后再挂载：plugin_manager set_bundle target=@local/dsh-radar enabled=true；确认 application=applied、list_plugins 中 include:radar 为 active；确认未认证 GET /dsh-radar/state 返回 401（路由存在、鉴权正常）。
+5. 更新仓库文档 README / CHANGELOG / TROUBLESHOOTING.md（根因、修复、完整自救与回滚步骤），注明已在 DSH 0.3.0-rc.4 实测。
+6. 汇报：根因证据、改动文件、验证命令与输出摘要、回滚方法（Settings → Plugins 关闭雷达，或从 dsh.profile.bundles 移除 @local/dsh-radar）。
+
+【约束】
+- 不要删除用户的会话或记忆数据。
+- 未通过隔离验证前，不要把有风险的 Host 代码挂到日常 profile。
+- 不确定之处先做最小、可验证、可回滚的修改。
+```
+
+> 提示词里的关键术语：`system-prompt/assemble` waterfall、`AssembledSection`、有限数值 `order`、`Session.append('system/message')`、`snapshotJsonValue` 无损 JSON 序列化、独立 `DSH_HOME`、`headless` profile、Anthropic Messages 兼容 SSE 假模型端点、`plugin_manager set_bundle`。
+
+下面是更详细的人工步骤与原因说明，供复查或 DSH 不可用时使用。
+
 ## 现象
 
 - 安装 / 更新并启用 `dsh-radar` 1.1.0 后，**当前这条消息还能正常回复**；但**下一条人类消息**发出后，约 10 秒（雷达的检索预算跑完）整轮突然结束。

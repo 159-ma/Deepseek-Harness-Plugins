@@ -63,6 +63,7 @@ C:\Users\<你>\dsh-plugins\dsh-radar
 - 现象：启用 1.1.0 后，下一条消息约 10 秒后报 `session event "system/message" carries non-JSON-serializable data`；
 - 原因：注入的 system prompt section 缺少数值 `order`，DSH 写入会话时无法无损序列化；
 - 立即恢复：设置 → 插件 → 关闭“雷达式迭代检索”（或从 `dsh.profile.bundles` 移除 `@local/dsh-radar`）→ 重启 DSH / 新建会话；
+- **懒人方案**：先在插件页关掉雷达，然后新开一个会话，把 **[TROUBLESHOOTING.md 里的 DSH 自助修复提示词](TROUBLESHOOTING.md#出问题就两步先关插件再让-dsh-自己修)** 整段发给 DSH，让它自己读源码、修复、验证后再挂载；
 - 完整步骤（原因分析、修复代码、升级、验证、彻底卸载）：见 **[TROUBLESHOOTING.md](TROUBLESHOOTING.md)**。
 
 ## 仓库结构
