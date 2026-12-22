@@ -7,11 +7,13 @@
 
 两个插件都不依赖第三方库、不需要构建，装上即用；所有数据留在本机。
 
+> **⚠️ 更新 dsh-radar 后客户端报错？** 请使用 **1.1.1**。1.1.0 在 DSH 0.3.0-rc.4 上启用后，下一条消息会报 `session event "system/message" carries non-JSON-serializable data`；在插件页**关闭雷达**即可恢复。原因、修复代码与完整自救步骤见 **[TROUBLESHOOTING.md](TROUBLESHOOTING.md)**。
+
 ## 插件一览
 
 | 插件 | 版本 | 一句话 | 文档 |
 | --- | --- | --- | --- |
-| [dsh-radar](dsh-radar/) | 1.1.0 | 记忆优先 + 序码检索的联网资料员 | [README](dsh-radar/README.md) · [原理](dsh-radar/docs/DETAIL.md) · [中文介绍](dsh-radar/docs/功能介绍.md) |
+| [dsh-radar](dsh-radar/) | 1.1.1 | 记忆优先 + 序码检索的联网资料员 | [README](dsh-radar/README.md) · [原理](dsh-radar/docs/DETAIL.md) · [中文介绍](dsh-radar/docs/功能介绍.md) |
 | [dsh-memory](dsh-memory/) | 1.3.0 | 跨对话的长期记忆与工作留档 | [README](dsh-memory/README.md) · [中文介绍](dsh-memory/docs/功能介绍.md) |
 
 ### 雷达式迭代检索
@@ -32,7 +34,7 @@
 
 ## 安装
 
-要求：**DSH 桌面版或 Web 版**，建议 0.2.2-rc.5 及以上；雷达插件还需要 DSH 的联网服务（桌面版自带）。两个插件都没有第三方依赖、不需要构建，Windows / macOS / Linux 通用。
+要求：**DSH 桌面版或 Web 版**；1.1.1 已在 DSH **0.3.0-rc.4** 上实测，更早版本未实测。雷达插件还需要 DSH 的联网服务（桌面版自带）。两个插件都没有第三方依赖、不需要构建，Windows / macOS / Linux 通用。
 
 ### 方式一：图形界面（推荐）
 
@@ -54,6 +56,15 @@ C:\Users\<你>\dsh-plugins\dsh-radar
 - 记忆：新开对话问"你的记忆里有什么？"
 - 雷达：问一个带型号或英文名的具体问题，再说"雷达轨迹"看面板。
 
+## 故障排查
+
+**更新雷达插件后 DSH 客户端报错、下一条消息直接失败？** 这是 `dsh-radar` 1.1.0 的已知问题，已在 **1.1.1** 修复。
+
+- 现象：启用 1.1.0 后，下一条消息约 10 秒后报 `session event "system/message" carries non-JSON-serializable data`；
+- 原因：注入的 system prompt section 缺少数值 `order`，DSH 写入会话时无法无损序列化；
+- 立即恢复：设置 → 插件 → 关闭“雷达式迭代检索”（或从 `dsh.profile.bundles` 移除 `@local/dsh-radar`）→ 重启 DSH / 新建会话；
+- 完整步骤（原因分析、修复代码、升级、验证、彻底卸载）：见 **[TROUBLESHOOTING.md](TROUBLESHOOTING.md)**。
+
 ## 仓库结构
 
 ```text
@@ -72,6 +83,7 @@ dsh-plugins/
 │  ├─ importers.js       历史导入（DSH / DeepSeek / ChatGPT / Claude / 文本）
 │  └─ docs/
 ├─ screenshots/          面板截图（欢迎补充）
+├─ TROUBLESHOOTING.md    更新插件后客户端报错的原因、修复与自救步骤
 ├─ PUSH-TO-GITHUB.md     上传到 GitHub 的完整步骤
 └─ CHANGELOG.md
 ```

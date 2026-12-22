@@ -1,4 +1,15 @@
+# Radar prompt/route row. Retrieval runs inside system-prompt assembly, so
+# keep its time budget tight: efficiency matters more than a long search tail.
 - insert:
     - id: radar
       name: '@local/dsh-radar'
-      config: {}
+      config:
+        budgetMs: 5000
+        maxRounds: 3
+        web:
+          searchMaxResults: 4
+          fetchRound1: 3
+          fetchLater: 1
+          maxFetches: 5
+          searchTimeoutMs: 4000
+          fetchTimeoutMs: 3500

@@ -33,16 +33,25 @@ export const inject = ['agents', 'systemPrompt', 'web']
 const ROUTE = '/dsh-radar'
 /** Trajectories kept in memory for the panel. */
 const MAX_RUNS = 12
+/** Unique prompt-section name and its order (after DSH's built-in sections). */
+const RADAR_SECTION_NAME = 'context:dsh-radar'
+const RADAR_SECTION_ORDER = 20000
 /** Fetched pages cached across questions for this activation. */
 const MAX_CACHE = 200
 
-/** Prompt text of one message; empty when it carries no text block. */
+/** Harness-injected reminder envelopes appended to a human message. */
+const SYSTEM_REMINDER = /<system-reminder>[\s\S]*?<\/system-reminder>/gi
+
+/** Human prompt text of one message; reminder envelopes are not part of the query. */
 function textOf(message) {
   if (message === null || typeof message !== 'object') return ''
   if (!Array.isArray(message.content)) return ''
   const parts = []
   for (const block of message.content) {
-    if (block !== null && typeof block === 'object' && block.type === 'text' && typeof block.text === 'string') parts.push(block.text)
+    if (block !== null && typeof block === 'object' && block.type === 'text' && typeof block.text === 'string') {
+      const text = block.text.replace(SYSTEM_REMINDER, '').trim()
+      if (text !== '') parts.push(text)
+    }
   }
   return parts.join('\n').trim()
 }
@@ -378,8 +387,22 @@ export function apply(ctx, rawConfig) {
             if (entry === undefined || typeof entry.promise !== 'object') return base
             const text = await withTimeout(entry.promise, config.budgetMs + 5000, entry.controller?.signal)
             if (typeof text !== 'string' || text === '') return base
-            const sections = Array.isArray(base.sections) ? base.sections : []
-            return { ...base, sections: [...sections, { name: 'context:dsh-radar', text }] }
+            // Assemble a complete AssembledSection: the prompt service persists each
+            // section through the Session log, which requires a finite `order` and
+            // losslessly JSON-serializable fields. Omitting `order` used to fail every
+            // next turn with 'session event "system/message" carries non-JSON-serializable data'.
+            const sections = Array.isArray(base.sections)
+              ? base.sections.filter(section => section?.name !== RADAR_SECTION_NAME)
+              : []
+            const section = {
+              name: RADAR_SECTION_NAME,
+              order: RADAR_SECTION_ORDER,
+              text: typeof text === 'string' ? text : String(text),
+              // External page text can contain '{{...}}'; never treat it as a prompt variable.
+              interpolate: false,
+              complete: false,
+            }
+            return { ...base, sections: [...sections, section] }
           } catch {
             return base
           }

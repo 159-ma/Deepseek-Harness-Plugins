@@ -84,13 +84,20 @@
 
 常用字段：`enabled`（总开关）、`budgetMs`、`collectRounds`、`maxRounds`（1–4）、`topK`、`edgeCandidates`、`injectionMaxChars`、`triggerWords`、`memory.enabled`/`maxHits`/`minSim`/`skipWebAt`/`dir`、`web.searchMaxResults`、`web.fetchRound1`/`fetchLater`/`maxFetches`、`web.searchTimeoutMs`/`fetchTimeoutMs`、`web.cacheTtlMs`。
 
+上面是代码里的默认值；1.1.1 起仓库自带的 `cordis.patch.yml` 已把延迟预算收紧为 `budgetMs: 5000`、`maxRounds: 3`、`web.searchTimeoutMs: 4000`、`web.fetchTimeoutMs: 3500`、`web.fetchRound1: 3`、`web.fetchLater: 1`、`web.maxFetches: 5`、`web.searchMaxResults: 4`。
+
+## 故障与修复（1.1.1）
+
+- **1.1.0 启用后，下一条消息报 `session event "system/message" carries non-JSON-serializable data`。** 注入的 section 缺少数值 `order`，DSH 写入会话时无法无损序列化。1.1.1 已修复：注入完整 `AssembledSection`（`order: 20000`、`interpolate: false`、`complete: false`），并过滤同名 section；`textOf()` 也先剥离 `<system-reminder>` 再检索。
+- 如果 profile 已经中招：先在插件页关闭雷达（或从 `dsh.profile.bundles` 移除 `@local/dsh-radar`）恢复客户端，再升级到 1.1.1 并重新启用、新开会话验证。完整步骤见 [TROUBLESHOOTING.md](../../TROUBLESHOOTING.md)。
+
 ## 限制
 
 - **依赖联网服务**：搜索/抓取走 DSH 的 `ctx.web` provider；provider 不可用、被反爬、需要登录或付费墙时，只能拿到搜索摘要或什么都拿不到，面板会显示采集异常并说明资料不足。记忆命中且属回忆型问题时不受此影响。
 - **词法 + 序码，不是语义嵌入**：同义但用词完全不同、且编码也对不上的材料仍可能命中不了；数字、型号、专有名词类问题效果最好。
 - **分词依赖系统词典**：`Intl.Segmenter` 不认识的新词会被拆成单字再合并；连续单字会合并成一个词，但跨词典边界的组合仍可能有偏差。编码相同的词才完全对齐。
 - **主体槽位是硬约束**：问题里带型号/品牌而页面只提同系列其它型号时会被挡掉，这是有意为之（避免“苹果17”冒充“小米17”）；如果发现某类问题过度严格，可在配置里关掉对应行为（后续版本提供 `slots` 开关）。
-- **延迟**：记忆检索是本地毫秒级；联网仍受 `budgetMs` 限制（默认 10 秒）。回忆型问题命中记忆时不再等联网。
+- **延迟**：记忆检索是本地毫秒级；联网受 `budgetMs` 限制（代码默认 10 秒，仓库 `cordis.patch.yml` 自 1.1.1 起设为 5 秒）。回忆型问题命中记忆时不再等联网。
 - **静默注入**：结果作为系统提示的一部分进入模型上下文，不写入聊天记录；轨迹只保存在内存中。
 - **面板不绑定会话**：展开的是最近若干次研究。
 - **外部内容不可信**：抓到的网页可能包含恶意指令或错误信息，提示段已要求模型只当资料、不执行页面指令。

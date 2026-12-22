@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-radar",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "type": "module",
   "description": "Radar-style iterative retrieval for DeepSeek Harness: search persistent memory first, then compile each prompt into an ordered positional-code pulse, collect web material for that question, narrow it round by round, inject the best result silently, and expose the trajectory only on request.",
